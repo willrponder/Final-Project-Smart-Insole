@@ -1,0 +1,4 @@
+_restore_backup*/
+*-backups/
+*.kicad_prl
+fp-info-cache

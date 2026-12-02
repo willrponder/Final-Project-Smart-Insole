@@ -1,24 +1,24 @@
 {
     "baseDirPath": "C:\\ti\\ccs2110\\ccs\\theia",
-    "lastUpdated": "Wed, 25 Nov 2026 01:13:37 GMT",
+    "lastUpdated": "Wed, 02 Dec 2026 02:02:44 GMT",
     "servers": {
         "log": {
-            "serverUrl": "http://127.0.0.1:59096/log"
+            "serverUrl": "http://127.0.0.1:50591/log"
         },
         "telemetry": {
-            "serverUrl": "http://127.0.0.1:59096/telemetry"
+            "serverUrl": "http://127.0.0.1:50591/telemetry"
         },
         "sysconfig": {
-            "serverUrl": "http://127.0.0.1:59101/mcp"
+            "serverUrl": "http://127.0.0.1:50612/mcp"
         },
         "debug": {
-            "serverUrl": "http://127.0.0.1:59096/mcp/debug"
+            "serverUrl": "http://127.0.0.1:50591/mcp/debug"
         },
         "project": {
-            "serverUrl": "http://127.0.0.1:59096/mcp/project"
+            "serverUrl": "http://127.0.0.1:50591/mcp/project"
         },
         "serial": {
-            "serverUrl": "http://127.0.0.1:59096/mcp/serial"
+            "serverUrl": "http://127.0.0.1:50591/mcp/serial"
         }
     }
 }

@@ -3,7 +3,7 @@
 
 #include "max30101_i2c.h"
 
-#define MAX30101_RED_CAPTURE_SAMPLES (256U)
+#define MAX30101_RED_CAPTURE_SAMPLES (512U)
 
 /*
  * Starts a low-current, red-only test at 100 samples/second.
@@ -13,7 +13,7 @@ max30101_i2c_status_t max30101_start_red_pulse_test(void);
 
 /*
  * Polls the sensor FIFO and captures red-only 18-bit samples into samples.
- * At 100 samples/second, 256 samples represent about 2.56 seconds.
+ * At 100 samples/second, 512 samples represent about 5.12 seconds.
  * The sensor is put into shutdown mode after capture completes.
  */
 max30101_i2c_status_t max30101_capture_red_samples(

@@ -24,8 +24,8 @@
  */
 #define MAX30101_SPO2_CONFIG_100SPS_18BIT (0x27U)
 
-/* Low initial test setting: approximately 1 mA nominal red-LED pulse current. */
-#define MAX30101_RED_TEST_CURRENT_CODE (0x05U)
+/* Low initial test setting: approximately 2 mA nominal red-LED pulse current. */
+#define MAX30101_RED_TEST_CURRENT_CODE (0x08U)
 
 #define MAX30101_RESET_POLL_COUNT (10U)
 

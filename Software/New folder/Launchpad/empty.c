@@ -40,10 +40,57 @@ volatile bool g_sensor_found;
 volatile max30101_i2c_status_t g_led_test_status;
 volatile bool g_led_test_started;
 volatile uint32_t g_red_samples[MAX30101_RED_CAPTURE_SAMPLES];
+volatile int16_t g_red_ac_samples[MAX30101_RED_CAPTURE_SAMPLES];
 volatile uint16_t g_red_sample_count;
 volatile uint8_t g_fifo_overflows;
 volatile max30101_i2c_status_t g_capture_status;
 volatile bool g_capture_done;
+
+static uint32_t median3(uint32_t a, uint32_t b, uint32_t c)
+{
+    uint32_t t;
+
+    if (a > b) { t = a; a = b; b = t; }
+    if (b > c) { t = b; b = c; c = t; }
+    if (a > b) { t = a; a = b; b = t; }
+
+    return b;
+}
+
+static void median3_in_place(volatile uint32_t *samples, uint16_t count)
+{
+    if (count < 3U) return;
+
+    uint32_t previous = samples[0];
+    uint32_t current = samples[1];
+
+    for (uint16_t i = 1U; i + 1U < count; i++) {
+        uint32_t next = samples[i + 1U];
+        samples[i] = median3(previous, current, next);
+        previous = current;
+        current = next;
+    }
+}
+
+static void make_ac_samples(void)
+{
+    uint16_t count = g_red_sample_count;
+    if (count == 0U) return;
+
+    /* Q8 baseline tracker: 1/64 update is about a 0.25 Hz cutoff at 100 Hz. */
+    int32_t baseline_q8 = (int32_t)g_red_samples[0] * 256;
+
+    for (uint16_t i = 0U; i < count; i++) {
+        int32_t sample = (int32_t)g_red_samples[i];
+        int32_t sample_q8 = sample * 256;
+        baseline_q8 += (sample_q8 - baseline_q8) / 64;
+
+        int32_t ac = sample - (baseline_q8 / 256);
+        if (ac > INT16_MAX) ac = INT16_MAX;
+        if (ac < INT16_MIN) ac = INT16_MIN;
+        g_red_ac_samples[i] = (int16_t)ac;
+    }
+}
 
 int main(void)
 {
@@ -72,6 +119,14 @@ int main(void)
     } else {
         g_capture_status = g_led_test_status;
     }
+
+    if ((g_capture_status == MAX30101_I2C_OK) &&
+    (g_red_sample_count >= 3U)) {
+    median3_in_place(g_red_samples, g_red_sample_count);
+    }
+
+    make_ac_samples();
+
     g_capture_done = true;
 
     while (1) {

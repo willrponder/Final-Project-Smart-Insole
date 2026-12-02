@@ -2282,7 +2282,7 @@
 		)
 	)
 	(junction
-		(at 170.18 113.03)
+		(at 177.8 113.03)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0515da5e-b0f4-479e-942e-791764895a09")
@@ -2408,7 +2408,7 @@
 		(uuid "db961ebb-3c6e-4abe-99d3-cdf796afe0ba")
 	)
 	(junction
-		(at 167.64 113.03)
+		(at 175.26 113.03)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "edf96f03-7acd-489b-b386-7f76ab130bf4")
@@ -2445,7 +2445,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 128.27) (xy 110.49 125.73)
+			(xy 241.3 48.26) (xy 243.84 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2465,7 +2465,7 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 130.81) (xy 110.49 130.81)
+			(xy 238.76 50.8) (xy 238.76 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2505,7 +2505,7 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 111.76) (xy 170.18 113.03)
+			(xy 177.8 111.76) (xy 177.8 113.03)
 		)
 		(stroke
 			(width 0)
@@ -2615,7 +2615,7 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 130.81) (xy 137.16 133.35)
+			(xy 238.76 74.93) (xy 236.22 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2625,7 +2625,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 128.27) (xy 113.03 128.27)
+			(xy 241.3 48.26) (xy 241.3 50.8)
 		)
 		(stroke
 			(width 0)
@@ -2655,7 +2655,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 130.81) (xy 110.49 133.35)
+			(xy 238.76 48.26) (xy 236.22 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2665,7 +2665,7 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 111.76) (xy 167.64 113.03)
+			(xy 175.26 111.76) (xy 175.26 113.03)
 		)
 		(stroke
 			(width 0)
@@ -2675,7 +2675,7 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 128.27) (xy 137.16 125.73)
+			(xy 241.3 74.93) (xy 243.84 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2775,7 +2775,7 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 130.81) (xy 137.16 130.81)
+			(xy 238.76 72.39) (xy 238.76 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2865,7 +2865,7 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 128.27) (xy 137.16 128.27)
+			(xy 241.3 72.39) (xy 241.3 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2985,7 +2985,7 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 113.03) (xy 167.64 115.57)
+			(xy 175.26 113.03) (xy 175.26 115.57)
 		)
 		(stroke
 			(width 0)
@@ -2995,7 +2995,7 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 113.03) (xy 170.18 115.57)
+			(xy 177.8 113.03) (xy 177.8 115.57)
 		)
 		(stroke
 			(width 0)
@@ -3085,7 +3085,7 @@
 	)
 	(global_label "NI_Minus"
 		(shape input)
-		(at 137.16 125.73 90)
+		(at 243.84 74.93 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3095,7 +3095,7 @@
 		)
 		(uuid "0d76cf51-4fe1-40ad-bba5-9d6c0358f46d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 137.16 114.4596 90)
+			(at 255.1104 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3133,7 +3133,7 @@
 	)
 	(global_label "NI_Minus"
 		(shape input)
-		(at 110.49 125.73 90)
+		(at 243.84 48.26 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3143,7 +3143,7 @@
 		)
 		(uuid "4f5d0569-381d-4582-874e-63f7fec20fff")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 110.49 114.4596 90)
+			(at 255.1104 48.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3277,7 +3277,7 @@
 	)
 	(global_label "Vled"
 		(shape input)
-		(at 261.62 93.98 180)
+		(at 223.52 113.03 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3287,7 +3287,7 @@
 		)
 		(uuid "e3603034-7914-4ac3-b8bb-f12c9c9dd265")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 254.6434 93.98 0)
+			(at 216.5434 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3379,7 +3379,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x02_Socket")
-		(at 266.7 96.52 0)
+		(at 228.6 115.57 0)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -3390,7 +3390,7 @@
 		(dnp no)
 		(uuid "1a7a4e87-1e1c-4d8c-bcc8-0ddd229f3157")
 		(property "Reference" "J3"
-			(at 267.97 96.5201 0)
+			(at 223.774 107.696 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3401,7 +3401,7 @@
 			)
 		)
 		(property "Value" "Conn_01x02_Socket"
-			(at 267.97 93.9801 0)
+			(at 229.87 113.0301 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3412,7 +3412,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical"
-			(at 266.7 96.52 0)
+			(at 228.6 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3423,7 +3423,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 266.7 96.52 0)
+			(at 228.6 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3434,7 +3434,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated"
-			(at 266.7 96.52 0)
+			(at 228.6 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3461,7 +3461,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 261.62 96.52 0)
+		(at 223.52 115.57 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3472,7 +3472,7 @@
 		(fields_autoplaced yes)
 		(uuid "1e11e26e-c2ad-4424-a410-06077d50b8f5")
 		(property "Reference" "#PWR09"
-			(at 261.62 102.87 0)
+			(at 223.52 121.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3483,7 +3483,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 261.62 101.6 0)
+			(at 223.52 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3493,7 +3493,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 261.62 96.52 0)
+			(at 223.52 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3504,7 +3504,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 261.62 96.52 0)
+			(at 223.52 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3515,7 +3515,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 261.62 96.52 0)
+			(at 223.52 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3889,7 +3889,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 110.49 133.35 0)
+		(at 236.22 48.26 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3900,7 +3900,7 @@
 		(fields_autoplaced yes)
 		(uuid "28eaaebf-1cdb-4497-9493-225dae49dfcc")
 		(property "Reference" "#PWR027"
-			(at 110.49 139.7 0)
+			(at 229.87 48.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3911,7 +3911,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 110.49 138.43 0)
+			(at 234.95 44.45 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3921,7 +3921,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 110.49 133.35 0)
+			(at 236.22 48.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3932,7 +3932,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 110.49 133.35 0)
+			(at 236.22 48.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3943,7 +3943,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 110.49 133.35 0)
+			(at 236.22 48.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4045,7 +4045,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 170.18 111.76 0)
+		(at 177.8 111.76 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4055,7 +4055,7 @@
 		(dnp no)
 		(uuid "3640a3ba-938b-4601-993e-125121cb5109")
 		(property "Reference" "#PWR029"
-			(at 170.18 115.57 0)
+			(at 177.8 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4066,7 +4066,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 170.942 108.966 0)
+			(at 178.562 108.966 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4077,7 +4077,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 170.18 111.76 0)
+			(at 177.8 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4088,7 +4088,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 111.76 0)
+			(at 177.8 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4099,7 +4099,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 170.18 111.76 0)
+			(at 177.8 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4763,7 +4763,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 129.54 130.81 180)
+		(at 238.76 67.31 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4773,7 +4773,7 @@
 		(dnp no)
 		(uuid "610cfbda-70db-4fcc-b563-e4dce49d8ee3")
 		(property "Reference" "J5"
-			(at 127 130.8101 0)
+			(at 235.204 67.564 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4784,7 +4784,7 @@
 			)
 		)
 		(property "Value" "FSR"
-			(at 127.508 128.27 0)
+			(at 241.3 65.278 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4795,7 +4795,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical"
-			(at 129.54 130.81 0)
+			(at 238.76 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4806,7 +4806,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 129.54 130.81 0)
+			(at 238.76 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4817,7 +4817,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 129.54 130.81 0)
+			(at 238.76 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5001,7 +5001,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 167.64 113.03 90)
+		(at 175.26 113.03 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5012,7 +5012,7 @@
 		(fields_autoplaced yes)
 		(uuid "69939097-167f-4151-9605-c360438190d5")
 		(property "Reference" "#FLG03"
-			(at 165.735 113.03 0)
+			(at 173.355 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5023,7 +5023,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 163.83 113.0299 90)
+			(at 171.45 113.0299 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5034,7 +5034,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 167.64 113.03 0)
+			(at 175.26 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5045,7 +5045,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 113.03 0)
+			(at 175.26 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5056,7 +5056,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 167.64 113.03 0)
+			(at 175.26 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5485,7 +5485,7 @@
 		(dnp no)
 		(uuid "a2cb1a2f-73f5-4af0-8eb6-2b320da3c1a2")
 		(property "Reference" "J1"
-			(at 97.79 83.8199 0)
+			(at 103.886 72.136 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5496,7 +5496,7 @@
 			)
 		)
 		(property "Value" "Conn_01x06_Socket"
-			(at 97.79 86.3599 0)
+			(at 114.046 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5812,7 +5812,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 137.16 133.35 0)
+		(at 236.22 74.93 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5823,7 +5823,7 @@
 		(fields_autoplaced yes)
 		(uuid "b4274046-0103-4035-9632-6357d7cf0c63")
 		(property "Reference" "#PWR031"
-			(at 137.16 139.7 0)
+			(at 229.87 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5834,7 +5834,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 137.16 138.43 0)
+			(at 234.95 71.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5844,7 +5844,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 137.16 133.35 0)
+			(at 236.22 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5855,7 +5855,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 137.16 133.35 0)
+			(at 236.22 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5866,7 +5866,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 137.16 133.35 0)
+			(at 236.22 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5971,7 +5971,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 170.18 113.03 270)
+		(at 177.8 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5982,7 +5982,7 @@
 		(fields_autoplaced yes)
 		(uuid "bbb7d38f-b425-41c7-ad78-ddfdf54f3372")
 		(property "Reference" "#FLG02"
-			(at 172.085 113.03 0)
+			(at 179.705 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5993,7 +5993,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 173.99 113.0299 90)
+			(at 181.61 113.0299 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6004,7 +6004,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 170.18 113.03 0)
+			(at 177.8 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6015,7 +6015,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 113.03 0)
+			(at 177.8 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6026,7 +6026,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 170.18 113.03 0)
+			(at 177.8 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6618,7 +6618,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 167.64 111.76 180)
+		(at 175.26 111.76 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6628,7 +6628,7 @@
 		(dnp no)
 		(uuid "eca9bc12-8aeb-46b5-a13b-69c92b00214c")
 		(property "Reference" "#PWR05"
-			(at 167.64 105.41 0)
+			(at 175.26 105.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6639,7 +6639,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 162.306 108.712 0)
+			(at 169.926 108.712 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6650,7 +6650,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 167.64 111.76 0)
+			(at 175.26 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6661,7 +6661,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 111.76 0)
+			(at 175.26 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6672,7 +6672,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 167.64 111.76 0)
+			(at 175.26 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6855,7 +6855,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x02_Socket")
-		(at 167.64 120.65 90)
+		(at 175.26 120.65 90)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -6866,7 +6866,7 @@
 		(dnp no)
 		(uuid "f8a24040-381f-45fd-a5e3-da059059214f")
 		(property "Reference" "J2"
-			(at 166.37 118.7449 90)
+			(at 177.292 105.156 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6877,7 +6877,7 @@
 			)
 		)
 		(property "Value" "Conn_01x02_Socket"
-			(at 166.37 121.2849 90)
+			(at 173.99 121.2849 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6888,7 +6888,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical"
-			(at 167.64 120.65 0)
+			(at 175.26 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6899,7 +6899,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 120.65 0)
+			(at 175.26 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6910,7 +6910,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated"
-			(at 167.64 120.65 0)
+			(at 175.26 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6937,7 +6937,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 118.11 130.81 0)
+		(at 238.76 55.88 90)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -6948,7 +6948,7 @@
 		(dnp no)
 		(uuid "fcd8ea15-489e-4eb2-bb4f-a499fb21faad")
 		(property "Reference" "J4"
-			(at 120.65 130.8101 0)
+			(at 235.204 56.134 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6959,7 +6959,7 @@
 			)
 		)
 		(property "Value" "FSR"
-			(at 119.888 128.27 0)
+			(at 241.3 57.658 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6970,7 +6970,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical"
-			(at 118.11 130.81 0)
+			(at 238.76 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6981,7 +6981,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 118.11 130.81 0)
+			(at 238.76 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6992,7 +6992,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 118.11 130.81 0)
+			(at 238.76 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

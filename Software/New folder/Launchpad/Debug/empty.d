@@ -82,7 +82,7 @@ empty.o: ../empty.c \
  C:/ti/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/sysctl/dl_sysctl_mspm0l11xx_l13xx.h \
  C:/ti/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_interrupt.h \
  C:/ti/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_systick.h \
- ../max30101_i2c.h ../max30101.h
+ ../max30101_i2c.h ../max30101.h ../rs485_link.h
 ti_msp_dl_config.h:
 C:/ti/mspm0_sdk_2_12_00_08/source/ti/devices/msp/msp.h:
 C:/ti/mspm0_sdk_2_12_00_08/source/ti/devices/DeviceFamily.h:
@@ -166,3 +166,4 @@ C:/ti/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_interrupt.h:
 C:/ti/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_systick.h:
 ../max30101_i2c.h:
 ../max30101.h:
+../rs485_link.h:

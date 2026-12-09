@@ -12,9 +12,11 @@ GEN_CMDS__FLAG := -Wl,-l"./device_linker.cmd"
 ORDERED_OBJS += \
 "./empty.o" \
 "./ti_msp_dl_config.o" \
+"./boot_config.o" \
 "./startup_mspm0l130x_ticlang.o" \
 "./max30101.o" \
 "./max30101_i2c.o" \
+"./rs485_link.o" \
 $(GEN_CMDS__FLAG) \
 -Wl,-ldevice.cmd.genlibs \
 -Wl,-llibc.a \
@@ -131,15 +133,15 @@ all: $(OBJS) $(GEN_CMDS)
 # Tool invocations
 Launchpad.out: $(OBJS) $(GEN_CMDS)
 	@echo 'Arm Linker - building target: "$@"'
-	"C:/ti/ccs2110/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/bin/tiarmclang.exe" @"device.opt"  -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -g -Wall -Wl,-m"Launchpad.map" -Wl,-i"C:/ti/mspm0_sdk_2_12_00_08/source" -Wl,-i"C:/Users/willr/Documents/Fall 2026/BMED/Final Project Smart Insole/Software/New folder/Launchpad" -Wl,-i"C:/Users/willr/Documents/Fall 2026/BMED/Final Project Smart Insole/Software/New folder/Launchpad/Debug/syscfg" -Wl,-i"C:/ti/ccs2110/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib" -Wl,--diag_wrap=off -Wl,--display_error_number -Wl,--warn_sections -Wl,--xml_link_info="Launchpad_linkInfo.xml" -Wl,--rom_model -o "Launchpad.out" $(ORDERED_OBJS)
+	"C:/ti/ccs2110/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/bin/tiarmclang.exe" @"device.opt"  -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -g -Wall -Wl,-m"Launchpad.map" -Wl,-i"C:/ti/mspm0_sdk_2_12_00_08/source" -Wl,-i"C:/Users/sydck/HDrive_Docs/Georgia Tech Classes/ECE_6781/Final-Project-Smart-Insole/Software/New folder/Launchpad" -Wl,-i"C:/Users/sydck/HDrive_Docs/Georgia Tech Classes/ECE_6781/Final-Project-Smart-Insole/Software/New folder/Launchpad/Debug/syscfg" -Wl,-i"C:/ti/ccs2110/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib" -Wl,--diag_wrap=off -Wl,--display_error_number -Wl,--warn_sections -Wl,--xml_link_info="Launchpad_linkInfo.xml" -Wl,--rom_model -o "Launchpad.out" $(ORDERED_OBJS)
 	@echo 'Finished building target: "$@"'
 	@echo ' '
 
 # Other Targets
 clean:
 	-$(RM) $(GEN_MISC_FILES__QUOTED)$(GEN_FILES__QUOTED)$(EXE_OUTPUTS__QUOTED)
-	-$(RM) "empty.o" "ti_msp_dl_config.o" "startup_mspm0l130x_ticlang.o" "max30101.o" "max30101_i2c.o" 
-	-$(RM) "empty.d" "ti_msp_dl_config.d" "startup_mspm0l130x_ticlang.d" "max30101.d" "max30101_i2c.d" 
+	-$(RM) "empty.o" "ti_msp_dl_config.o" "boot_config.o" "startup_mspm0l130x_ticlang.o" "max30101.o" "max30101_i2c.o" "rs485_link.o" 
+	-$(RM) "empty.d" "ti_msp_dl_config.d" "boot_config.d" "startup_mspm0l130x_ticlang.d" "max30101.d" "max30101_i2c.d" "rs485_link.d" 
 	-@echo ' '
 
 .PHONY: all clean dependents

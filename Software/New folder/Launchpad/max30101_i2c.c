@@ -3,7 +3,7 @@
 #include "ti_msp_dl_config.h"
 
 #define MAX30101_I2C_MAX_BURST       (8U)
-#define MAX30101_I2C_TIMEOUT_SPINS   (500000U)
+#define MAX30101_I2C_TIMEOUT_SPINS   (20000U)   /* a few ms; a transfer takes <1 ms */
 
 #define MAX30101_I2C_ERROR_INTERRUPTS                                      \
     (DL_I2C_INTERRUPT_CONTROLLER_NACK |                                   \

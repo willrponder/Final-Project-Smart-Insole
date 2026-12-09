@@ -143,6 +143,14 @@ extern "C" {
 
 
 
+/* Port definition for Pin Group RS485 */
+#define RS485_PORT                                                       (GPIOA)
+
+/* Defines for DIR: GPIOA.6 with pinCMx 7 on package pin 8 */
+#define RS485_DIR_PIN                                            (DL_GPIO_PIN_6)
+#define RS485_DIR_IOMUX                                           (IOMUX_PINCM7)
+
+
 /* clang-format on */
 
 void SYSCFG_DL_init(void);
@@ -153,6 +161,7 @@ void SYSCFG_DL_I2C_0_init(void);
 void SYSCFG_DL_UART_0_init(void);
 void SYSCFG_DL_ADC12_0_init(void);
 void SYSCFG_DL_OPA_0_init(void);
+
 
 
 #ifdef __cplusplus

@@ -12,10 +12,19 @@
 #define MAX30101_REG_LED1_PA      (0x0CU) /* Red LED */
 #define MAX30101_REG_LED2_PA      (0x0DU) /* IR LED */
 #define MAX30101_REG_LED3_PA      (0x0EU) /* Green LED */
+#define MAX30101_REG_LED4_PA      (0x0FU) /* Green LED (driver 2) */
+#define MAX30101_REG_MULTI_LED_1  (0x11U) /* SLOT2[6:4] | SLOT1[2:0] */
+#define MAX30101_REG_MULTI_LED_2  (0x12U) /* SLOT4[6:4] | SLOT3[2:0] */
 
 #define MAX30101_MODE_RESET       (0x40U)
 #define MAX30101_MODE_SHUTDOWN    (0x80U)
 #define MAX30101_MODE_RED_ONLY    (0x02U)
+#define MAX30101_MODE_MULTI_LED   (0x07U)
+
+
+/* Multi-LED slot code: 3 = green (LED3 + LED4 drivers). */
+#define MAX30101_SLOT_GREEN       (0x03U)
+
 
 /*
  * SPO2_CONFIG fields:
@@ -24,8 +33,9 @@
  */
 #define MAX30101_SPO2_CONFIG_100SPS_18BIT (0x27U)
 
-/* Low test setting: approximately 1.6 mA nominal red-LED pulse current. */
-#define MAX30101_RED_TEST_CURRENT_CODE (0x08U)
+/* LED pulse current, 0.2 mA per LSB: 0x20 = about 6.4 mA. */
+#define MAX30101_RED_TEST_CURRENT_CODE (0x20U)
+#define MAX30101_GREEN_CURRENT_CODE    (0x20U)
 
 #define MAX30101_RESET_POLL_COUNT (10U)
 
@@ -100,12 +110,16 @@ max30101_i2c_status_t max30101_start_red_pulse_test(void)
         return status;
     }
 
-    /* Keep the non-red LED channels off; set a low initial red current. */
+    /* IR and both green drivers off; red LED on at a low test current. */
     status = max30101_i2c_write_register(MAX30101_REG_LED2_PA, 0x00U);
     if (status != MAX30101_I2C_OK) {
         return status;
     }
     status = max30101_i2c_write_register(MAX30101_REG_LED3_PA, 0x00U);
+    if (status != MAX30101_I2C_OK) {
+        return status;
+    }
+    status = max30101_i2c_write_register(MAX30101_REG_LED4_PA, 0x00U);
     if (status != MAX30101_I2C_OK) {
         return status;
     }
@@ -145,6 +159,12 @@ max30101_i2c_status_t max30101_get_fifo_state(
     *overflow_count = (uint8_t) (fifo_state[1] & 0x1FU);
     *samples_available =
         (uint8_t) ((write_ptr - read_ptr) & 0x1FU);
+
+    /* Equal pointers mean empty OR completely full (32 samples). The
+     * overflow counter tells them apart. */
+    if ((write_ptr == read_ptr) && (*overflow_count != 0U)) {
+        *samples_available = 32U;
+    }
 
     return MAX30101_I2C_OK;
 }

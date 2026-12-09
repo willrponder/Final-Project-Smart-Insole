@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Force Sensor</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f7f9,#0d1419);--card:light-dark(#ffffff,#16212a);
+  --ink:light-dark(#10202b,#e6eef3);--mute:light-dark(#5b6c78,#8fa3b1);
+  --line:light-dark(#dde5ea,#26343f);--acc:#1f8fff;--ok:#1aa36f;--warn:#d98a00;--bad:#d64545;
+  --s1:#3d9bff;--s2:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:12px}
+.big{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;flex:1 1 200px}
+.big .lbl{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:8px}
+.big .val{font-size:clamp(32px,6vw,50px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .val small{font-size:.45em;font-weight:500;color:var(--mute)}
+.sw{width:14px;height:4px;border-radius:2px;flex:none}
+.status{display:flex;align-items:center;gap:8px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+/* Chart box is always dark so the white tick labels read in light and dark mode */
+.fig{position:relative;height:clamp(260px,45vh,420px);background:#121b22;border:1px solid var(--line);border-radius:14px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.gw{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.gw h2{font-size:18px;margin:0 0 6px}
+.gw p{margin:0 0 10px;color:var(--mute);font-size:15px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+code{font-size:13px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>Live force sensor</h1>
+  <p class="sub">Both sensors over the last 60 seconds, updated live.</p>
+
+  <div class="top">
+    <div class="big">
+      <div class="lbl"><span class="sw" style="background:var(--s1)"></span>Sensor 1</div>
+      <div class="val" id="cur1">--<small></small></div>
+      <div class="lbl" id="volt1"></div>
+    </div>
+    <div class="big">
+      <div class="lbl"><span class="sw" style="background:var(--s2)"></span>Sensor 2</div>
+      <div class="val" id="cur2">--<small></small></div>
+      <div class="lbl" id="volt2"></div>
+    </div>
+    <div class="big">
+      <div class="lbl">Status</div>
+      <div class="status"><span class="dot" id="dot"></span><span id="stat">Connecting to server…</span></div>
+    </div>
+  </div>
+
+  <div class="fig"><canvas id="cv"></canvas></div>
+
+  <section class="gw">
+    <h2>Gateway (only the device next to the sensor)</h2>
+    <p>On a phone or laptop within Bluetooth range, using Chrome or Edge, tap Connect and keep this page open with the screen on. It forwards readings so everyone with this link sees them.</p>
+    <div class="row">
+      <button id="btn">Connect sensor</button>
+      <span id="gwstat" class="lbl" style="color:var(--mute)">Not connected</span>
+    </div>
+  </section>
+  <p class="sub" style="margin-top:14px;font-size:13px">Channel: <code id="topic"></code></p>
+</main>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+// ---------- Settings (must match the Arduino sketch) ----------
+const DEVICE_NAME  = 'ForceSensor';
+const SERVICE_UUID = '7e1a0001-5c2b-4f7e-9d3a-6b1f2c9e8a10';
+const DATA_UUID    = '7e1a0002-5c2b-4f7e-9d3a-6b1f2c9e8a10';
+const UNITS        = 'kPa';          // <-- change to 'lbs' or 'kPa' to match the sketch
+const DECIMALS     = 1;            // decimal places shown
+const WINDOW_MS    = 60000;
+const NAMES        = ['Sensor 1', 'Sensor 2'];
+const COLORS       = ['#3d9bff', '#ff8a3d'];
+const TICK_COLOR   = '#ffffff';                  // chart labels
+const GRID_COLOR   = 'rgba(255,255,255,0.25)';   // chart grid lines
+// Public broker: anyone who knows the channel name can read/write it.
+// Change CHANNEL to your own random string; add ?ch=name to the URL to override.
+const BROKER       = 'wss://broker.hivemq.com:8884/mqtt';
+const CHANNEL      = new URLSearchParams(location.search).get('ch') || 'fsensor-q7m2x9k4';
+// "/v2" topics: two-sensor data format
+const T_LIVE = CHANNEL + '/v2/live', T_HIST = CHANNEL + '/v2/history';
+
+const $ = id => document.getElementById(id);
+$('topic').textContent = CHANNEL;
+document.querySelectorAll('.val small').forEach(e => e.textContent = ' ' + UNITS);
+
+let pts = [];            // [timestamp ms, weight1, weight2]
+let lastRecv = 0;        // time of last data
+let lastVolt = [null, null];
+let mqttOk = false, isGateway = false;
+
+function addPoint(t, w1, w2) {
+  if (pts.length && t <= pts[pts.length - 1][0]) return;
+  pts.push([t, w1, w2]);
+  const cut = t - WINDOW_MS;
+  while (pts.length && pts[0][0] < cut) pts.shift();
+}
+
+// ---------- MQTT (everyone) ----------
+const client = mqtt.connect(BROKER, {
+  clientId: 'fs_' + Math.random().toString(16).slice(2, 10),
+  reconnectPeriod: 2000, clean: true
+});
+client.on('connect', () => { mqttOk = true; client.subscribe([T_LIVE, T_HIST]); });
+client.on('close', () => { mqttOk = false; });
+client.on('message', (topic, buf) => {
+  if (isGateway) return;   // gateway already has its own data
+  let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+  if (topic === T_HIST && Array.isArray(m.p)) {
+    const latest = pts.length ? pts[pts.length - 1][0] : 0;
+    for (const [t, a, b] of m.p) if (t > latest) addPoint(+t, +a, +b);
+    if (m.p.length) lastRecv = Math.max(lastRecv, Math.min(Date.now(), +m.p[m.p.length - 1][0]));
+  } else if (topic === T_LIVE && typeof m.t === 'number' && Array.isArray(m.w)) {
+    addPoint(m.t, +m.w[0], +m.w[1]);
+    if (Array.isArray(m.v)) lastVolt = m.v;
+    lastRecv = Date.now();
+  }
+});
+
+// ---------- Bluetooth gateway ----------
+let device = null, histTimer = null, wakeLock = null;
+
+async function startNotify() {
+  const server = await device.gatt.connect();
+  const svc = await server.getPrimaryService(SERVICE_UUID);
+  const ch = await svc.getCharacteristic(DATA_UUID);
+  ch.addEventListener('characteristicvaluechanged', e => {
+    const dv = e.target.value;
+    if (dv.byteLength < 16) return;   // expects the two-sensor sketch
+    const w1 = dv.getFloat32(0, true), v1 = dv.getFloat32(4, true);
+    const w2 = dv.getFloat32(8, true), v2 = dv.getFloat32(12, true);
+    const t = Date.now();
+    addPoint(t, w1, w2); lastVolt = [v1, v2]; lastRecv = t;
+    if (mqttOk) client.publish(T_LIVE, JSON.stringify({
+      t, w: [+w1.toFixed(3), +w2.toFixed(3)], v: [+v1.toFixed(3), +v2.toFixed(3)]
+    }));
+  });
+  await ch.startNotifications();
+  $('gwstat').textContent = 'Connected to ' + (device.name || DEVICE_NAME) + ', forwarding';
+}
+
+async function reconnectLoop() {
+  while (device && !device.gatt.connected) {
+    $('gwstat').textContent = 'Sensor lost, retrying…';
+    try { await startNotify(); return; } catch { await new Promise(r => setTimeout(r, 2000)); }
+  }
+}
+
+async function keepAwake() {
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (isGateway && document.visibilityState === 'visible') keepAwake();
+});
+
+$('btn').addEventListener('click', async () => {
+  if (!navigator.bluetooth) {
+    $('gwstat').textContent = 'This browser has no Bluetooth support. Use Chrome or Edge (not iPhone Safari).';
+    return;
+  }
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: DEVICE_NAME }], optionalServices: [SERVICE_UUID]
+    });
+    device.addEventListener('gattserverdisconnected', reconnectLoop);
+    $('gwstat').textContent = 'Connecting…';
+    await startNotify();
+    isGateway = true;
+    $('btn').disabled = true;
+    keepAwake();
+    // Every 2 s publish the last 60 s as a retained message, so anyone who
+    // opens the page later sees the recent history immediately.
+    histTimer = setInterval(() => {
+      if (!mqttOk || !pts.length) return;
+      const p = pts.map(([t, a, b]) => [t, +a.toFixed(3), +b.toFixed(3)]);
+      client.publish(T_HIST, JSON.stringify({ p }), { retain: true });
+    }, 2000);
+  } catch (err) {
+    $('gwstat').textContent = 'Not connected: ' + (err.message || err);
+  }
+});
+
+// ---------- Status + chart ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+
+function niceMax(v) {
+  if (v <= 0) return 10;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const L = 56, R = 14, T = 30, B = 30;
+  const pw = W - L - R, ph = H - T - B;
+  const anchor = pts.length ? pts[pts.length - 1][0] : Date.now();
+  let peak = 0;
+  for (const p of pts) peak = Math.max(peak, p[1], p[2]);
+  const maxW = niceMax(Math.max(peak * 1.1, 10 ** -DECIMALS * 10));
+
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.fillStyle = TICK_COLOR; ctx.strokeStyle = GRID_COLOR; ctx.lineWidth = 1;
+
+  // legend
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  let lx = L;
+  NAMES.forEach((n, i) => {
+    ctx.fillStyle = COLORS[i]; ctx.fillRect(lx, 12, 14, 4);
+    ctx.fillStyle = TICK_COLOR; ctx.fillText(n, lx + 20, 14);
+    lx += 20 + ctx.measureText(n).width + 18;
+  });
+
+  // y grid
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const v = maxW * i / 4, y = T + ph - ph * i / 4;
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+    ctx.fillText(+v.toFixed(DECIMALS + 1) + (i === 4 ? ' ' + UNITS : ''), L - 6, y);
+  }
+  // x labels (seconds ago)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const step = W < 520 ? 20 : 10;
+  for (let s = 60; s >= 0; s -= step) {
+    const x = L + pw * (1 - s / 60);
+    ctx.fillText(s === 0 ? 'now' : '-' + s + 's', x, T + ph + 8);
+  }
+  if (!pts.length) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Waiting for data…', L + pw / 2, T + ph / 2);
+    return;
+  }
+  // one line per sensor
+  ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  [1, 2].forEach((k, i) => {
+    ctx.strokeStyle = COLORS[i];
+    ctx.beginPath();
+    pts.forEach((p, j) => {
+      const x = L + pw * (1 - (anchor - p[0]) / WINDOW_MS);
+      const y = T + ph - ph * Math.min(p[k], maxW) / maxW;
+      j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+  });
+}
+
+function tick() {
+  const age = lastRecv ? (Date.now() - lastRecv) / 1000 : Infinity;
+  let cls = 'bad', msg;
+  if (!mqttOk && !isGateway) msg = 'Connecting to server…';
+  else if (age < 3) { cls = 'ok'; msg = isGateway ? 'Live (this device is the gateway)' : 'Live'; }
+  else if (age < Infinity) { cls = 'warn'; msg = 'No new data for ' + Math.round(age) + ' s (sensor or gateway offline)'; }
+  else msg = 'Waiting for sensor';
+  $('dot').className = 'dot ' + cls;
+  $('stat').textContent = msg;
+  if (pts.length) {
+    const last = pts[pts.length - 1];
+    $('cur1').firstChild.textContent = last[1].toFixed(DECIMALS);
+    $('cur2').firstChild.textContent = last[2].toFixed(DECIMALS);
+  }
+  [0, 1].forEach(i => {
+    const v = lastVolt[i];
+    $('volt' + (i + 1)).textContent = v != null ? 'Output: ' + (+v).toFixed(3) + ' V' : '';
+  });
+  draw();
+}
+setInterval(tick, 200);
+new ResizeObserver(draw).observe(cv);
+tick();
+}
+</script>
+</body>
+</html>

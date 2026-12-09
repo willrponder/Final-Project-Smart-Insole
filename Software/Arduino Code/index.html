@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Insole: Raw Data</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f7f9,#0d1419);--card:light-dark(#ffffff,#16212a);
+  --ink:light-dark(#10202b,#e6eef3);--mute:light-dark(#5b6c78,#8fa3b1);
+  --line:light-dark(#dde5ea,#26343f);--acc:#1f8fff;--ok:#1aa36f;--warn:#d98a00;--bad:#d64545;
+  --ppg:#3ddc84;--prs:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spacer{flex:1 1 auto}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.status{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.mute{color:var(--mute);font-size:14px}
+.node h2{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 16px;margin:10px 0 12px}
+.stat .lbl{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px}
+.stat .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{width:14px;height:4px;border-radius:2px;flex:none}
+/* Chart box stays dark so the light labels read in both themes */
+.fig{position:relative;height:clamp(280px,42vh,400px);background:#121b22;border:1px solid var(--line);border-radius:12px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Smart insole: raw data</h1>
+  <p class="sub">Live PPG and FSR readings from each insole board, as raw sensor counts, over the last 10 seconds.</p>
+
+  <section class="card">
+    <div class="row">
+      <button id="btn">Connect gateway</button>
+      <div class="status"><span class="dot" id="dot"></span><span id="stat">Not connected</span></div>
+      <span class="spacer"></span>
+      <span class="mute" id="reccount">0 samples recorded</span>
+      <button class="sec" id="csv" disabled>Download CSV</button>
+      <button class="sec" id="clear">Clear</button>
+    </div>
+    <p class="mute" style="margin:10px 0 0">Use Chrome or Edge on a laptop or Android phone (not iPhone Safari). Keep this page open while recording.</p>
+  </section>
+
+  <div id="nodes"><p id="empty">No insole boards yet. Connect the gateway to start.</p></div>
+</main>
+
+<script>
+{
+// ---------- Settings (must match insole_gateway.ino) ----------
+const DEVICE_NAME  = 'InsoleGateway';
+const SERVICE_UUID = '7e1a0001-5c2b-4f7e-9d3a-6b1f2c9e8a10';
+const DATA_UUID    = '7e1a0002-5c2b-4f7e-9d3a-6b1f2c9e8a10';
+const SAMPLE_HZ    = 100;          // MAX30101 sample rate on the insole boards
+const WINDOW       = 10 * SAMPLE_HZ; // samples shown in each plot (10 s)
+const PRESSURE_MAX = 4095;         // 12-bit ADC full scale
+const PPG_COLOR = '#3ddc84', PRS_COLOR = '#ff8a3d';
+const TICK_COLOR = '#ffffff', GRID_COLOR = 'rgba(255,255,255,0.2)';
+
+const $ = id => document.getElementById(id);
+
+// ---------- BLE message parser (PARSE-BEGIN) ----------
+// Samples: 01 | node | N | first_seq u32 | N x { ppg u24, pressure u16 }
+// Status:  02 | node | online | timeouts u16 | crc u16 | lost u16 | bad u16
+function parseMessage(dv) {
+  if (dv.byteLength < 2) return null;
+  const type = dv.getUint8(0), node = dv.getUint8(1);
+  if (type === 0x01) {
+    if (dv.byteLength < 7) return null;
+    const n = dv.getUint8(2), seq = dv.getUint32(3, true);
+    if (dv.byteLength < 7 + 5 * n) return null;
+    const samples = [];
+    for (let i = 0; i < n; i++) {
+      const o = 7 + 5 * i;
+      const ppg = dv.getUint8(o) | (dv.getUint8(o + 1) << 8) | (dv.getUint8(o + 2) << 16);
+      const p = dv.getUint16(o + 3, true);
+      samples.push({ seq: (seq + i) >>> 0, ppg, pressure: p === 0xFFFF ? null : p });
+    }
+    return { type: 'samples', node, samples };
+  }
+  if (type === 0x02 && dv.byteLength >= 11) {
+    return { type: 'status', node, online: dv.getUint8(2) === 1,
+             timeouts: dv.getUint16(3, true), crcErrors: dv.getUint16(5, true),
+             lost: dv.getUint16(7, true), bad: dv.getUint16(9, true) };
+  }
+  return null;
+}
+// ---------- (PARSE-END) ----------
+
+// ---------- Per-node state ----------
+const nodes = new Map();   // addr -> node state
+let rec = [];              // recorded rows: [time_ms, node, seq, ppg, pressure]
+
+function getNode(addr) {
+  let n = nodes.get(addr);
+  if (n) return n;
+  $('empty')?.remove();
+  const el = document.createElement('section');
+  el.className = 'card node';
+  el.innerHTML = `
+    <h2><span class="dot"></span>Node ${addr}</h2>
+    <div class="stats">
+      <div class="stat"><div class="lbl"><span class="sw" style="background:${PPG_COLOR}"></span>PPG (counts)</div><div class="val" data-k="ppg">--</div></div>
+      <div class="stat"><div class="lbl"><span class="sw" style="background:${PRS_COLOR}"></span>Pressure (ADC)</div><div class="val" data-k="prs">--</div></div>
+      <div class="stat"><div class="lbl">Sample rate</div><div class="val" data-k="rate">--</div></div>
+      <div class="stat"><div class="lbl">Lost samples</div><div class="val" data-k="lost">0</div></div>
+      <div class="stat"><div class="lbl">Timeouts / CRC errors</div><div class="val" data-k="err">0 / 0</div></div>
+    </div>
+    <div class="fig"><canvas></canvas></div>`;
+  // keep cards sorted by address
+  const after = [...nodes.values()].filter(o => o.addr > addr).sort((a, b) => a.addr - b.addr)[0];
+  $('nodes').insertBefore(el, after ? after.el : null);
+  n = { addr, el, cv: el.querySelector('canvas'),
+        dot: el.querySelector('.dot'), v: k => el.querySelector(`[data-k="${k}"]`),
+        seq: [], ppg: [], prs: [], nextSeq: null, lostLocal: 0,
+        lastRx: 0, rateTimes: [], status: null };
+  nodes.set(addr, n);
+  new ResizeObserver(() => drawNode(n)).observe(n.cv);
+  return n;
+}
+
+function handle(msg) {
+  if (!msg) return;
+  const n = getNode(msg.node);
+  const now = Date.now();
+  if (msg.type === 'status') { n.status = msg; return; }
+  for (const s of msg.samples) {
+    if (n.nextSeq !== null && s.seq !== n.nextSeq) {
+      const gap = (s.seq - n.nextSeq) >>> 0;
+      if (gap < 1e6) n.lostLocal += gap;
+      // start a new trace segment after a gap or a board reset
+      n.seq.push(null); n.ppg.push(null); n.prs.push(null);
+    }
+    n.nextSeq = (s.seq + 1) >>> 0;
+    n.seq.push(s.seq); n.ppg.push(s.ppg); n.prs.push(s.pressure);
+    rec.push([now, msg.node, s.seq, s.ppg, s.pressure === null ? -1 : s.pressure]);
+    n.rateTimes.push(now);
+  }
+  const extra = n.seq.length - WINDOW;
+  if (extra > 0) { n.seq.splice(0, extra); n.ppg.splice(0, extra); n.prs.splice(0, extra); }
+  n.lastRx = now;
+}
+
+// ---------- Bluetooth ----------
+let device = null, connected = false, wakeLock = null;
+
+async function startNotify() {
+  const server = await device.gatt.connect();
+  const svc = await server.getPrimaryService(SERVICE_UUID);
+  const ch = await svc.getCharacteristic(DATA_UUID);
+  ch.addEventListener('characteristicvaluechanged', e => handle(parseMessage(e.target.value)));
+  await ch.startNotifications();
+  connected = true;
+}
+
+async function reconnectLoop() {
+  connected = false;
+  while (device && !device.gatt.connected) {
+    try { await startNotify(); return; } catch { await new Promise(r => setTimeout(r, 2000)); }
+  }
+}
+
+async function keepAwake() {
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (device && document.visibilityState === 'visible') keepAwake();
+});
+
+$('btn').addEventListener('click', async () => {
+  if (!navigator.bluetooth) {
+    $('stat').textContent = 'This browser has no Bluetooth support. Use Chrome or Edge (not iPhone Safari).';
+    return;
+  }
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: DEVICE_NAME }], optionalServices: [SERVICE_UUID]
+    });
+    device.addEventListener('gattserverdisconnected', reconnectLoop);
+    $('stat').textContent = 'Connecting…';
+    await startNotify();
+    $('btn').disabled = true;
+    keepAwake();
+  } catch (err) {
+    $('stat').textContent = 'Not connected: ' + (err.message || err);
+  }
+});
+
+// ---------- CSV ----------
+$('csv').addEventListener('click', () => {
+  const lines = ['time_ms,node,sequence,ppg,pressure'];
+  for (const r of rec) lines.push(r.join(','));
+  const url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'insole_raw_' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$('clear').addEventListener('click', () => {
+  rec = [];
+  for (const n of nodes.values()) { n.seq = []; n.ppg = []; n.prs = []; n.lostLocal = 0; }
+});
+
+// ---------- Plotting ----------
+function drawSeries(ctx, x, y, w, h, seqs, vals, s0, span, lo, hi, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  let pen = false;
+  for (let i = 0; i < seqs.length; i++) {
+    const s = seqs[i], v = vals[i];
+    if (s === null || v === null) { pen = false; continue; }
+    const d = (s - s0) >>> 0;
+    if (d > span) { pen = false; continue; }
+    const px = x + w * d / span;
+    const py = y + h - h * (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo);
+    pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    pen = true;
+  }
+  ctx.stroke();
+}
+
+function axis(ctx, x, y, w, h, lo, hi, label, color) {
+  ctx.strokeStyle = GRID_COLOR; ctx.lineWidth = 1;
+  ctx.fillStyle = TICK_COLOR; ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 2; i++) {
+    const v = lo + (hi - lo) * i / 2, yy = y + h - h * i / 2;
+    ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke();
+    ctx.fillText(Math.round(v).toLocaleString(), x - 6, yy);
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = color; ctx.fillRect(x + 6, y + 6, 14, 4);
+  ctx.fillStyle = TICK_COLOR; ctx.fillText(label, x + 26, y + 1);
+}
+
+function drawNode(n) {
+  const cv = n.cv, ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const L = 70, R = 14, T = 12, B = 28, gap = 22;
+  const pw = W - L - R, total = H - T - B - gap;
+  const h1 = total * 0.6, h2 = total - h1;
+  const y1 = T, y2 = T + h1 + gap;
+
+  let last = null;
+  for (let i = n.seq.length - 1; i >= 0; i--) if (n.seq[i] !== null) { last = n.seq[i]; break; }
+  const s1 = last === null ? WINDOW : last, s0 = (s1 - WINDOW) >>> 0;
+
+  // PPG: autoscale to the visible window (raw counts have a large offset)
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n.seq.length; i++) {
+    const v = n.ppg[i];
+    if (v === null || ((n.seq[i] - s0) >>> 0) > WINDOW) continue;
+    if (v < lo) lo = v; if (v > hi) hi = v;
+  }
+  if (!isFinite(lo)) { lo = 0; hi = 262143; }
+  const pad = Math.max((hi - lo) * 0.08, 5);
+  lo = Math.max(0, lo - pad); hi = hi + pad;
+
+  axis(ctx, L, y1, pw, h1, lo, hi, 'PPG', PPG_COLOR);
+  axis(ctx, L, y2, pw, h2, 0, PRESSURE_MAX, 'Pressure', PRS_COLOR);
+
+  // time labels (seconds ago, from sample numbers at 100 Hz)
+  ctx.fillStyle = TICK_COLOR; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const secs = WINDOW / SAMPLE_HZ, step = W < 520 ? 5 : 2;
+  for (let s = secs; s >= 0; s -= step) {
+    ctx.fillText(s === 0 ? 'now' : '-' + s + 's', L + pw * (1 - s / secs), H - B + 8);
+  }
+
+  if (last === null) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Waiting for samples…', L + pw / 2, y1 + h1 / 2);
+    return;
+  }
+  drawSeries(ctx, L, y1, pw, h1, n.seq, n.ppg, s0, WINDOW, lo, hi, PPG_COLOR);
+  drawSeries(ctx, L, y2, pw, h2, n.seq, n.prs, s0, WINDOW, 0, PRESSURE_MAX, PRS_COLOR);
+}
+
+// ---------- UI refresh ----------
+function setDot(el, cls) { el.className = 'dot ' + cls; }
+
+function refresh() {
+  const now = Date.now();
+  let newest = 0;
+  for (const n of nodes.values()) {
+    newest = Math.max(newest, n.lastRx);
+    while (n.rateTimes.length && n.rateTimes[0] < now - 1000) n.rateTimes.shift();
+    const i = n.seq.length - 1;
+    n.v('ppg').textContent = i >= 0 && n.ppg[i] !== null ? n.ppg[i].toLocaleString() : '--';
+    n.v('prs').textContent = i >= 0 && n.prs[i] !== null ? n.prs[i].toLocaleString()
+                           : (i >= 0 && n.seq[i] !== null ? 'failed' : '--');
+    n.v('rate').textContent = n.rateTimes.length + ' Hz';
+    const st = n.status;
+    n.v('lost').textContent = (st ? Math.max(st.lost, n.lostLocal) : n.lostLocal).toLocaleString();
+    n.v('err').textContent = st ? st.timeouts + ' / ' + st.crcErrors : '0 / 0';
+    const age = now - n.lastRx;
+    setDot(n.dot, st && !st.online ? 'bad' : age < 2000 ? 'ok' : age < 5000 ? 'warn' : 'bad');
+    drawNode(n);
+  }
+
+  let cls = 'bad', msg = 'Not connected';
+  if (device && !connected) { cls = 'warn'; msg = 'Gateway lost, reconnecting…'; }
+  else if (connected) {
+    const age = now - newest;
+    if (!nodes.size) { cls = 'warn'; msg = 'Connected; waiting for insole boards'; }
+    else if (age < 2000) { cls = 'ok'; msg = 'Live: ' + nodes.size + ' board' + (nodes.size > 1 ? 's' : ''); }
+    else { cls = 'warn'; msg = 'Connected; no samples for ' + Math.round(age / 1000) + ' s'; }
+  }
+  setDot($('dot'), cls); $('stat').textContent = msg;
+  $('reccount').textContent = rec.length.toLocaleString() + ' samples recorded';
+  $('csv').disabled = rec.length === 0;
+}
+setInterval(refresh, 100);
+refresh();
+}
+</script>
+</body>
+</html>
